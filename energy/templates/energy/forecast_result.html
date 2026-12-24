@@ -1,0 +1,54 @@
+{% extends "energy/base.html" %}
+{% block title %}Прогноз: {{ home.name }}{% endblock %}
+{% block content %}
+<a href="{% url 'energy:home_detail' home.pk %}" class="text-decoration-none">← {{ home.name }}</a>
+<h1 class="h3 mt-2">Прогноз на {{ result.report.period_days }} дн.</h1>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card"><div class="card-body">
+    <div class="text-muted">Потребление</div>
+    <div class="fs-3">{{ result.report.predicted_kwh }} кВт·ч</div>
+  </div></div></div>
+  <div class="col-md-4"><div class="card"><div class="card-body">
+    <div class="text-muted">Стоимость</div>
+    <div class="fs-3">{{ result.report.predicted_cost }} ₽</div>
+  </div></div></div>
+  <div class="col-md-4"><div class="card"><div class="card-body">
+    <div class="text-muted">Средняя температура прогноза</div>
+    <div class="fs-3">{{ result.avg_forecast_temp|floatformat:1 }} °C</div>
+  </div></div></div>
+</div>
+
+<div class="card mb-4"><div class="card-body">
+  <h2 class="h5">Зависимость потребления от температуры</h2>
+  <p class="mb-1">Расход в день = {{ result.report.intercept|floatformat:2 }} + {{ result.report.slope|floatformat:3 }} × градусо-дни</p>
+  <p class="mb-0 text-muted">Базовая температура {{ result.report.base_temp }} °C, R² = {{ result.report.r_squared|floatformat:3 }}</p>
+</div></div>
+
+<h2 class="h5">Аномалии</h2>
+{% if result.anomalies %}
+<ul>
+  {% for a in result.anomalies %}
+  <li>{{ a.start|date:"d.m.Y" }} — {{ a.end|date:"d.m.Y" }}: {{ a.kind }} (факт {{ a.kwh_per_day|floatformat:1 }}, ожидалось {{ a.predicted_per_day|floatformat:1 }} кВт·ч в день)</li>
+  {% endfor %}
+</ul>
+{% else %}
+  <p class="text-muted">Аномальных периодов не найдено.</p>
+{% endif %}
+
+<h2 class="h5 mt-4">Периоды между показаниями</h2>
+<div class="table-responsive">
+<table class="table table-sm bg-white">
+  <thead><tr><th>С</th><th>По</th><th>Дней</th><th>кВт·ч</th><th>В день</th><th>Градусо-дни</th><th>Ожидалось в день</th></tr></thead>
+  <tbody>
+    {% for i in result.intervals %}
+    <tr>
+      <td>{{ i.start|date:"d.m.Y" }}</td><td>{{ i.end|date:"d.m.Y" }}</td><td>{{ i.days }}</td>
+      <td>{{ i.kwh|floatformat:1 }}</td><td>{{ i.kwh_per_day|floatformat:1 }}</td>
+      <td>{{ i.hdd_per_day|floatformat:1 }}</td><td>{{ i.predicted_per_day|floatformat:1 }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

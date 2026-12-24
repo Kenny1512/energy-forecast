@@ -1,0 +1,23 @@
+{% extends "energy/base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Мои жилища</h1>
+  <a class="btn btn-primary" href="{% url 'energy:home_create' %}">Добавить жильё</a>
+</div>
+{% if homes %}
+<div class="row g-3">
+  {% for home in homes %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h5">{{ home.name }}</h2>
+      <p class="text-muted mb-2">{{ home.city }}, {{ home.area }} м²</p>
+      <p class="mb-3">Показаний: {{ home.readings_count }}, расчётов: {{ home.reports_count }}</p>
+      <a href="{% url 'energy:home_detail' home.pk %}" class="btn btn-outline-primary btn-sm">Открыть</a>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+  <p class="text-muted">Жилья пока нет. Добавьте первое.</p>
+{% endif %}
+{% endblock %}

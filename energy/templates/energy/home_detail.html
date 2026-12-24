@@ -1,0 +1,68 @@
+{% extends "energy/base.html" %}
+{% block title %}{{ home.name }}{% endblock %}
+{% block content %}
+<a href="{% url 'energy:home_list' %}" class="text-decoration-none">← Все жилища</a>
+<h1 class="h3 mt-2">{{ home.name }}</h1>
+<p class="text-muted">
+  {{ home.city }} · {{ home.area }} м² · базовая температура {{ home.base_temp }} °C
+  {% if tariff %}· тариф {{ tariff.price_per_kwh }} ₽/кВт·ч{% endif %}
+</p>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h5 mb-0">Последние показания</h2>
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'energy:reading_create' home.pk %}">Добавить</a>
+      </div>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Дата</th><th class="text-end">кВт·ч</th></tr></thead>
+        <tbody>
+          {% for r in readings %}
+          <tr><td>{{ r.date|date:"d.m.Y" }}</td><td class="text-end">{{ r.value }}</td></tr>
+          {% empty %}
+          <tr><td colspan="2" class="text-muted">Показаний нет.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div></div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card mb-4"><div class="card-body">
+      <h2 class="h5">Погода (факт)</h2>
+      {% if weather.days %}
+        <p class="mb-0">Дней в базе: {{ weather.days }}. Средняя температура {{ weather.avg|floatformat:1 }} °C,
+        минимум {{ weather.coldest|floatformat:1 }} °C, максимум {{ weather.warmest|floatformat:1 }} °C.</p>
+      {% else %}
+        <p class="mb-0 text-muted">Погода загрузится при первом расчёте.</p>
+      {% endif %}
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <h2 class="h5">Рассчитать прогноз</h2>
+      <form method="post" action="{% url 'energy:forecast_run' home.pk %}" novalidate>
+        {% csrf_token %}
+        {{ forecast_form.as_div }}
+        <button class="btn btn-primary mt-3">Рассчитать</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+
+{% if reports %}
+<h2 class="h5 mt-4">Последние расчёты</h2>
+<table class="table table-sm bg-white">
+  <thead><tr><th>Дата</th><th>Дней</th><th>кВт·ч</th><th>Стоимость, ₽</th><th>R²</th></tr></thead>
+  <tbody>
+    {% for rep in reports %}
+    <tr>
+      <td>{{ rep.created_at|date:"d.m.Y H:i" }}</td><td>{{ rep.period_days }}</td>
+      <td>{{ rep.predicted_kwh }}</td><td>{{ rep.predicted_cost }}</td>
+      <td>{{ rep.r_squared|floatformat:3 }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}
