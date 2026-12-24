@@ -147,7 +147,7 @@ class ForecastReport(models.Model):
     created_at = models.DateTimeField("Создан", auto_now_add=True)
     period_days = models.PositiveSmallIntegerField(
         "Горизонт прогноза, дней",
-        validators=[MinValueValidator(1), MaxValueValidator(90)],
+        validators=[MinValueValidator(1), MaxValueValidator(16)],
     )
     base_temp = models.FloatField("Базовая температура, °C")
     predicted_kwh = models.DecimalField("Прогноз, кВт·ч", max_digits=10, decimal_places=2)
